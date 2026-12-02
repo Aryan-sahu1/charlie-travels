@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,7 +17,7 @@ import "@/styles/about.css";
 
 const description =
   "Meet Charlie Travels & Cargo, your daily bus and express parcel partner from Delhi NCR to North India. Discover our experience, mission and easy WhatsApp booking.";
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "About Us",
   description,
   alternates: { canonical: "/about-us" },
@@ -359,4 +360,8 @@ export default function AboutPage() {
       </section>
     </main>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/about-us", defaultMetadata);
 }

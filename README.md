@@ -53,3 +53,32 @@ There is no automated browser test suite yet. Check the desktop/mobile layout an
 ## Next.js version guidance
 
 Read relevant guides in `node_modules/next/dist/docs/` before changing framework behavior; this project's Next.js version includes changes from earlier versions.
+
+## Blog dashboard and SEO
+
+Blog content now comes from the `charlie` MySQL/MariaDB database. Use `/login` and
+`/dashboard` to write rich text articles, save drafts, publish, edit or delete
+posts, upload images, and manage blog and website SEO. Published articles appear
+at `/blogs` and `/blogs/[slug]`; drafts remain private.
+
+Initial local admin credentials are in `.local-backups/admin-access.txt` (ignored
+by Git). Setup, security, migration, deployment and integration-test instructions
+are documented in [database/README.md](database/README.md). This is a local
+integration; publishing a blog locally does not deploy the application to hosting.
+
+Dashboard screens have their own URLs:
+
+- `/dashboard` redirects to `/dashboard/blogs`.
+- `/dashboard/blogs` lists articles; `q`, `status` and `page` query parameters
+  preserve searches, filters and pagination in the URL.
+- `/dashboard/blogs/new` creates an article.
+- `/dashboard/blogs/[id]/edit` opens a saved article directly.
+- `/dashboard/seo` lists website pages and article SEO.
+- `/dashboard/seo/pages/[page]` edits one website page (for example `home`).
+- `/dashboard/seo/blogs/[id]` edits only an article's SEO.
+
+All pages require a server-verified admin session, including direct URL visits.
+A shared layout preserves dashboard navigation. The list uses paginated SQL and
+loads article summaries; full article HTML loads only in the article editor.
+`npm run test:dashboard` checks protected routes, redirects, direct access,
+refresh, URL filters, and that SEO-only saves preserve article content/status.

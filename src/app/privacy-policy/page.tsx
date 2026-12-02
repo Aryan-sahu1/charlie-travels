@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AnimateIn from "@/components/ui/AnimateIn";
@@ -9,7 +10,7 @@ const title = "Privacy Policy";
 const description =
   "Read how Charlie Travels and Cargo collects, uses, shares and protects personal information for parcel booking and cargo services.";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/privacy-policy" },
@@ -244,4 +245,8 @@ export default function PrivacyPolicyPage() {
       </section>
     </main>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/privacy-policy", defaultMetadata);
 }

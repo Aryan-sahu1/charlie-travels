@@ -1,8 +1,7 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
-import { formatPostDate, readingMinutes, type BlogPost } from "@/data/blog";
-
-export default function BlogCard({ post }: { post: BlogPost }) {
+import { postDate, type PostCard } from "@/lib/content-types";
+export default function BlogCard({ post }: { post: PostCard }) {
   return (
     <article className="journal-card">
       <Link
@@ -12,17 +11,18 @@ export default function BlogCard({ post }: { post: BlogPost }) {
         aria-hidden="true"
       >
         <Image
-          src={`/images/${post.image}`}
+          src={post.featuredImage}
           alt={post.imageAlt}
           fill
+          unoptimized
           sizes="(max-width: 650px) 100vw, (max-width: 1050px) 50vw, 33vw"
         />
-        <span>{post.category}</span>
+        <span>THE JOURNAL</span>
       </Link>
       <div className="journal-card-copy">
         <div className="journal-meta">
-          <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-          <span>{readingMinutes(post)} min read</span>
+          <time dateTime={post.publishedAt || undefined}>{postDate(post.publishedAt)}</time>
+          <span>{post.minutes} min read</span>
         </div>
         <h3>
           <Link href={`/blogs/${post.slug}`}>{post.title}</Link>

@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local database recovery snapshots
+/.local-backups/
+/.local-uploads/

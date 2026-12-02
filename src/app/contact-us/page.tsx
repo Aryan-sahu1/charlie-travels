@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,7 +16,7 @@ import "@/styles/contact.css";
 const title = "Contact Us for Bus Booking & Parcel Delivery";
 const description =
   "Contact Charlie Travels & Cargo in Mori Gate, Delhi. Call +91 95994 12941 or message us on WhatsApp for AC bus bookings, parcel delivery and booking support.";
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/contact-us" },
@@ -203,4 +204,8 @@ export default function ContactPage() {
       </section>
     </main>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/contact-us", defaultMetadata);
 }

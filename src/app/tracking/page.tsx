@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,7 +13,7 @@ const title = "Track Your Parcel";
 const description =
   "Request the latest parcel delivery update from Charlie Travels & Cargo. Send your parcel or booking reference to our Delhi team on WhatsApp.";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/tracking" },
@@ -166,4 +167,8 @@ export default function TrackingPage() {
       </section>
     </main>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/tracking", defaultMetadata);
 }

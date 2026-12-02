@@ -1086,3 +1086,9 @@ body {
     transform: translateY(-5px);
   }
 }
+.site-shell-loading {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  color: #526b82;
+}

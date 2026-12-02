@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
-import DashboardGate from "@/components/login/DashboardGate";
-import "@/styles/login.css";
-
-export const metadata: Metadata = {
-  title: "Admin Dashboard",
-  robots: { index: false, follow: false },
-};
-
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { requireDashboard } from "@/lib/dashboard";
+import DashboardLoading from "@/components/dashboard/DashboardLoading";
 export default function DashboardPage() {
-  return <DashboardGate />;
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <DashboardRedirect />
+    </Suspense>
+  );
+}
+async function DashboardRedirect() {
+  await requireDashboard();
+  return redirect("/dashboard/blogs");
 }

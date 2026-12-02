@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,7 @@ import "@/styles/gallery.css";
 
 const description =
   "Explore Charlie Travels & Cargo photos, bus interiors, parcel handling, customer stories and travel videos from Delhi NCR to North India.";
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Gallery & Customer Testimonials",
   description,
   alternates: { canonical: "/gallery" },
@@ -236,4 +237,8 @@ export default function GalleryPage() {
       </section>
     </main>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/gallery", defaultMetadata);
 }

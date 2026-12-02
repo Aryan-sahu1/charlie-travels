@@ -1,78 +1,68 @@
-"use client";
-
+﻿"use client";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-
-export const demoSessionKey = "charlie-demo-admin";
-
 export default function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState("");
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "")
-      .trim()
-      .toLowerCase();
-    const password = String(formData.get("password") ?? "");
-
-    if (email !== "admin@gmail.com" || password !== "password") {
-      setError("Email or password is incorrect. Use the testing credentials below.");
-      return;
+    setBusy(true);
+    setError("");
+    const data = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: data.get("email"), password: data.get("password") }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      router.replace("/dashboard/blogs");
+      router.refresh();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not sign in.");
+    } finally {
+      setBusy(false);
     }
-
-    sessionStorage.setItem(demoSessionKey, "true");
-    router.push("/dashboard");
   }
-
   return (
-    <>
-      <form className="login-form" onSubmit={handleSubmit}>
-        <label htmlFor="login-email">Email address</label>
-        <div className="login-input-wrap">
-          <i className="bi bi-envelope" aria-hidden="true" />
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            autoComplete="username"
-            placeholder="you@example.com"
-            required
-          />
-        </div>
-        <div className="login-password-label">
-          <label htmlFor="login-password">Password</label>
-          <a href="mailto:Charlietravels1@gmail.com?subject=Password%20help">Need help?</a>
-        </div>
-        <div className="login-input-wrap">
-          <i className="bi bi-lock" aria-hidden="true" />
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            required
-          />
-        </div>
-        {error ? (
-          <p className="login-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <button className="login-submit" type="submit">
-          Sign in <i className="bi bi-arrow-right" aria-hidden="true" />
-        </button>
-      </form>
-      <aside className="login-demo-credentials" aria-label="Testing credentials">
-        <i className="bi bi-info-circle" aria-hidden="true" />
-        <div>
-          <strong>Use these credentials for testing</strong>
-          <span>Email: admin@gmail.com</span>
-          <span>Password: password</span>
-        </div>
-      </aside>
-    </>
+    <form className="login-form" onSubmit={submit}>
+      <label htmlFor="login-email">Email address</label>
+      <div className="login-input-wrap">
+        <i className="bi bi-envelope" />
+        <input
+          id="login-email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          placeholder="you@example.com"
+          required
+          disabled={busy}
+        />
+      </div>
+      <label htmlFor="login-password">Password</label>
+      <div className="login-input-wrap">
+        <i className="bi bi-lock" />
+        <input
+          id="login-password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          required
+          disabled={busy}
+        />
+      </div>
+      {error && (
+        <p className="login-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="login-submit" type="submit" disabled={busy}>
+        {busy ? "Signing in..." : "Sign in"}
+        <i className="bi bi-arrow-right" />
+      </button>
+    </form>
   );
 }

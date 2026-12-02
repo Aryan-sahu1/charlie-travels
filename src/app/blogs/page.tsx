@@ -4,7 +4,9 @@ import Link from "next/link";
 import AnimateIn from "@/components/ui/AnimateIn";
 import BookingLink from "@/components/ui/BookingLink";
 import BlogExplorer from "@/components/blog/BlogExplorer";
-import { blogPosts, formatPostDate, readingMinutes } from "@/data/blog";
+import { getPublishedPosts } from "@/lib/content";
+import { postDate, postMinutes, toPostCard } from "@/lib/content-types";
+import { pageMetadata } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import "@/styles/home.css";
 import "@/styles/blog.css";
@@ -12,7 +14,7 @@ import "@/styles/blog.css";
 const title = "Travel Stories, Bus Booking & Parcel Guides";
 const description =
   "Practical travel tips, sleeper and seater bus guides, parcel packing advice and WhatsApp booking help from Charlie Travels & Cargo, Delhi.";
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/blogs" },
@@ -27,8 +29,12 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title, description, images: ["/images/gallery-6.webp"] },
 };
-const featured = blogPosts[0];
-export default function BlogsPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/blogs", defaultMetadata);
+}
+export default async function BlogsPage() {
+  const blogPosts = await getPublishedPosts();
+  const featured = blogPosts[0];
   const schema = {
     "@context": "https://schema.org",
     "@type": "Blog",
@@ -39,8 +45,8 @@ export default function BlogsPage() {
       "@type": "BlogPosting",
       headline: post.title,
       url: new URL(`/blogs/${post.slug}`, siteUrl).href,
-      datePublished: post.date,
-      image: new URL(`/images/${post.image}`, siteUrl).href,
+      datePublished: post.publishedAt,
+      image: new URL(post.featuredImage, siteUrl).href,
       author: { "@type": "Organization", name: "Charlie Travels & Cargo", url: siteUrl.href },
     })),
   };
@@ -78,51 +84,56 @@ export default function BlogsPage() {
               <a href="#stories">Explore the journal</a>
             </div>
           </AnimateIn>
-          <AnimateIn className="journal-feature">
-            <Link
-              className="journal-feature-image"
-              href={`/blogs/${featured.slug}`}
-              aria-label={featured.title}
-            >
-              <Image
-                src={`/images/${featured.image}`}
-                alt={featured.imageAlt}
-                fill
-                priority
-                sizes="(max-width: 767px) 100vw, 60vw"
-              />
-              <span className="journal-feature-label">
-                <i className="bi bi-bookmark-star" aria-hidden="true" /> EDITOR’S PICK
-              </span>
-              <span className="journal-image-caption">A little more comfort. Every mile.</span>
-            </Link>
-            <div className="journal-feature-copy">
-              <span className="journal-category">{featured.category}</span>
-              <div className="journal-meta">
-                <time dateTime={featured.date}>{formatPostDate(featured.date)}</time>
-                <span>{readingMinutes(featured)} min read</span>
-              </div>
-              <h2>
-                <Link href={`/blogs/${featured.slug}`}>{featured.title}</Link>
-              </h2>
-              <p>{featured.excerpt}</p>
-              <Link href={`/blogs/${featured.slug}`} className="home-button button-primary">
-                Read the story
+          {featured && (
+            <AnimateIn className="journal-feature">
+              <Link
+                className="journal-feature-image"
+                href={`/blogs/${featured.slug}`}
+                aria-label={featured.title}
+              >
+                <Image
+                  src={featured.featuredImage}
+                  unoptimized
+                  alt={featured.imageAlt}
+                  fill
+                  priority
+                  sizes="(max-width: 767px) 100vw, 60vw"
+                />
+                <span className="journal-feature-label">
+                  <i className="bi bi-bookmark-star" aria-hidden="true" /> EDITOR’S PICK
+                </span>
+                <span className="journal-image-caption">A little more comfort. Every mile.</span>
               </Link>
-              <div className="journal-author">
-                <span>CT</span>
-                <div>
-                  <strong>Charlie Travels &amp; Cargo</strong>
-                  <small>From our team to your next trip</small>
+              <div className="journal-feature-copy">
+                <span className="journal-category">LATEST STORY</span>
+                <div className="journal-meta">
+                  <time dateTime={featured.publishedAt || undefined}>
+                    {postDate(featured.publishedAt)}
+                  </time>
+                  <span>{postMinutes(featured)} min read</span>
+                </div>
+                <h2>
+                  <Link href={`/blogs/${featured.slug}`}>{featured.title}</Link>
+                </h2>
+                <p>{featured.excerpt}</p>
+                <Link href={`/blogs/${featured.slug}`} className="home-button button-primary">
+                  Read the story
+                </Link>
+                <div className="journal-author">
+                  <span>CT</span>
+                  <div>
+                    <strong>Charlie Travels &amp; Cargo</strong>
+                    <small>From our team to your next trip</small>
+                  </div>
                 </div>
               </div>
-            </div>
-          </AnimateIn>
+            </AnimateIn>
+          )}
         </div>
       </section>
       <section className="home-section journal-stories">
         <div className="site-container">
-          <BlogExplorer posts={blogPosts} />
+          <BlogExplorer posts={blogPosts.map(toPostCard)} />
         </div>
       </section>
       <section className="journal-cta">

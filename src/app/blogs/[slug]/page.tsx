@@ -1,181 +1,152 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import AnimateIn from "@/components/ui/AnimateIn";
-import BookingLink from "@/components/ui/BookingLink";
 import BlogCard from "@/components/blog/BlogCard";
 import ArticleTools from "@/components/blog/ArticleTools";
-import { blogPosts, getPost, formatPostDate, readingMinutes } from "@/data/blog";
+import BookingLink from "@/components/ui/BookingLink";
+import { getPublishedPost, getPublishedPosts } from "@/lib/content";
+import { postDate, postMinutes, toPostCard } from "@/lib/content-types";
+import { seoMetadata } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import "@/styles/home.css";
 import "@/styles/blog.css";
 
 type Props = { params: Promise<{ slug: string }> };
-export function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }));
+export async function generateStaticParams() {
+  return (await getPublishedPosts()).map((post) => ({ slug: post.slug }));
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = getPost((await params).slug);
+  const post = await getPublishedPost((await params).slug);
   if (!post) notFound();
-  return {
+  const metadata = seoMetadata(post, {
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `/blogs/${post.slug}` },
+    path: `/blogs/${post.slug}`,
+    image: post.featuredImage,
+  });
+  return {
+    ...metadata,
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      url: `/blogs/${post.slug}`,
+      ...metadata.openGraph,
       type: "article",
-      publishedTime: `${post.date}T00:00:00+05:30`,
+      publishedTime: post.publishedAt || undefined,
+      modifiedTime: post.updatedAt,
       authors: ["Charlie Travels & Cargo"],
-      locale: "en_IN",
-      siteName: "Charlie Travels & Cargo",
-      images: [{ url: `/images/${post.image}`, alt: post.imageAlt }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-      images: [`/images/${post.image}`],
     },
   };
 }
-export default async function BlogDetailPage({ params }: Props) {
-  const post = getPost((await params).slug);
-  if (!post) notFound();
-  const url = new URL(`/blogs/${post.slug}`, siteUrl).href;
-  const related = blogPosts
-    .filter((item) => item.slug !== post.slug)
-    .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category))
-    .slice(0, 3);
-  const schema = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BlogPosting",
-        headline: post.title,
-        description: post.excerpt,
-        datePublished: `${post.date}T00:00:00+05:30`,
-        image: new URL(`/images/${post.image}`, siteUrl).href,
-        mainEntityOfPage: url,
-        articleSection: post.category,
-        author: { "@type": "Organization", name: "Charlie Travels & Cargo", url: siteUrl.href },
-        publisher: { "@type": "Organization", name: "Charlie Travels & Cargo", url: siteUrl.href },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl.href },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Blogs",
-            item: new URL("/blogs", siteUrl).href,
-          },
-          { "@type": "ListItem", position: 3, name: post.title, item: url },
-        ],
-      },
-    ],
-  };
+export default function BlogDetailPage({ params }: Props) {
   return (
     <main id="main-content" className="home-page journal-page journal-detail">
+      <nav
+        className="journal-breadcrumb site-container journal-detail-navigation"
+        aria-label="Breadcrumb"
+      >
+        <Link href="/">Home</Link>
+        <span>/</span>
+        <Link href="/blogs">Blogs</Link>
+        <span>/</span>
+        <span aria-current="page">Article</span>
+      </nav>
+      <Suspense fallback={<ArticleSkeleton />}>
+        <ArticleContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+function ArticleSkeleton() {
+  return (
+    <div className="site-container journal-article-skeleton" role="status" aria-busy="true">
+      <span className="section-eyebrow">THE CHARLIE JOURNAL</span>
+      <div className="journal-skeleton-title" aria-hidden="true" />
+      <div className="journal-skeleton-deck" aria-hidden="true" />
+      <p>Loading article...</p>
+      <div className="journal-skeleton-cover" aria-hidden="true" />
+    </div>
+  );
+}
+
+async function ArticleContent({ params }: Props) {
+  const post = await getPublishedPost((await params).slug);
+  if (!post) notFound();
+  const related = (await getPublishedPosts()).filter((item) => item.id !== post.id).slice(0, 3);
+  const url = new URL(`/blogs/${post.slug}`, siteUrl).href;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    image: new URL(post.featuredImage, siteUrl).href,
+    mainEntityOfPage: url,
+    author: { "@type": "Organization", name: "Charlie Travels & Cargo", url: siteUrl.href },
+    publisher: { "@type": "Organization", name: "Charlie Travels & Cargo", url: siteUrl.href },
+  };
+  return (
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
       <header className="journal-article-header site-container">
-        <nav className="journal-breadcrumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/blogs">Blogs</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{post.category}</span>
-        </nav>
-        <AnimateIn>
-          <span className="journal-category">{post.category}</span>
-          <h1>{post.title}</h1>
-          <p className="journal-article-deck">{post.excerpt}</p>
-          <div className="journal-article-byline">
-            <div className="journal-author">
-              <span>CT</span>
-              <div>
-                <strong>Charlie Travels &amp; Cargo</strong>
-                <small>Travel &amp; parcel guides</small>
-              </div>
-            </div>
-            <div className="journal-meta">
-              <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-              <span>
-                <i className="bi bi-clock" aria-hidden="true" /> {readingMinutes(post)} min read
-              </span>
+        <span className="journal-category">THE CHARLIE JOURNAL</span>
+        <h1>{post.title}</h1>
+        <p className="journal-article-deck">{post.excerpt}</p>
+        <div className="journal-article-byline">
+          <div className="journal-author">
+            <span>CT</span>
+            <div>
+              <strong>Charlie Travels &amp; Cargo</strong>
+              <small>From our team to your next trip</small>
             </div>
           </div>
-        </AnimateIn>
+          <div className="journal-meta">
+            <time dateTime={post.publishedAt || undefined}>{postDate(post.publishedAt)}</time>
+            <span>
+              <i className="bi bi-clock" /> {postMinutes(post)} min read
+            </span>
+          </div>
+        </div>
       </header>
       <figure className="journal-cover site-container">
         <div>
           <Image
-            src={`/images/${post.image}`}
+            src={post.featuredImage}
             alt={post.imageAlt}
             fill
             priority
-            sizes="(max-width: 767px) 100vw, 1320px"
+            unoptimized
+            sizes="100vw"
           />
         </div>
-        <figcaption>{post.imageAlt}. A glimpse of the Charlie Travels experience.</figcaption>
+        {post.imageAlt && <figcaption>{post.imageAlt}</figcaption>}
       </figure>
       <div className="site-container journal-article-layout">
         <aside className="journal-sidebar">
           <div className="journal-sidebar-sticky">
-            <nav aria-label="In this article">
-              <span className="section-eyebrow">IN THIS STORY</span>
-              <ol>
-                {post.sections.map((section) => (
-                  <li key={section.id}>
-                    <a href={`#${section.id}`}>{section.title}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
+            <span className="section-eyebrow">GOOD READS. BETTER JOURNEYS.</span>
             <div className="journal-sidebar-help">
-              <i className="bi bi-chat-dots" aria-hidden="true" />
+              <i className="bi bi-chat-dots" />
               <h2>A question of your own?</h2>
               <p>Our team is a message away.</p>
-              <BookingLink>Let’s talk</BookingLink>
+              <BookingLink>Let&apos;s talk</BookingLink>
             </div>
+            <Link href="/blogs" className="journal-back">
+              Browse all stories
+            </Link>
           </div>
         </aside>
         <article id="article-body" className="journal-article-body">
-          <div className="journal-takeaway">
-            <span>
-              <i className="bi bi-lightbulb" aria-hidden="true" /> THE QUICK TAKE
-            </span>
-            <p>{post.takeaway}</p>
-          </div>
-          {post.sections.map((section) => (
-            <section id={section.id} key={section.id}>
-              <h2>{section.title}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-              {section.checklist && (
-                <div className="journal-checklist">
-                  <h3>Your handy checklist</h3>
-                  <ul>
-                    {section.checklist.map((item) => (
-                      <li key={item}>
-                        <i className="bi bi-check2-circle" aria-hidden="true" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </section>
-          ))}
+          <div
+            className="rich-content published-content"
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
           <div className="journal-article-footer">
-            <span className="journal-category">{post.category}</span>
+            <span className="journal-category">THE JOURNAL</span>
             <ArticleTools title={post.title} url={url} />
           </div>
           <div className="journal-author-box">
@@ -183,44 +154,30 @@ export default async function BlogDetailPage({ params }: Props) {
             <div>
               <span className="section-eyebrow">WRITTEN BY</span>
               <h2>Charlie Travels &amp; Cargo</h2>
-              <p>
-                Practical advice from your Delhi bus travel and parcel team. Need details for your
-                journey? We’ll help you check the available options.
-              </p>
+              <p>Practical advice from your Delhi bus travel and parcel team.</p>
               <Link href="/about-us">Meet the team</Link>
             </div>
           </div>
-          <Link href="/blogs" className="journal-back">
-            Browse all stories
-          </Link>
         </article>
       </div>
-      <section className="home-section journal-related">
-        <div className="site-container">
-          <AnimateIn className="journal-related-heading">
-            <div>
-              <span className="section-eyebrow">KEEP EXPLORING</span>
-              <h2>More for the road ahead.</h2>
+      {related.length > 0 && (
+        <section className="home-section journal-related">
+          <div className="site-container">
+            <div className="journal-related-heading">
+              <div>
+                <span className="section-eyebrow">KEEP EXPLORING</span>
+                <h2>More for the road ahead.</h2>
+              </div>
+              <Link href="/blogs">View all stories</Link>
             </div>
-            <Link href="/blogs">View all stories</Link>
-          </AnimateIn>
-          <AnimateIn className="journal-grid" stagger>
-            {related.map((item) => (
-              <BlogCard post={item} key={item.slug} />
-            ))}
-          </AnimateIn>
-        </div>
-      </section>
-      <section className="journal-cta">
-        <div className="site-container journal-cta-inner">
-          <div>
-            <span className="section-eyebrow">READY WHEN YOU ARE</span>
-            <h2>Good advice. An even better journey.</h2>
-            <p>Talk to us about bus bookings and parcel delivery from Delhi.</p>
+            <div className="journal-grid">
+              {related.map((item) => (
+                <BlogCard key={item.id} post={toPostCard(item)} />
+              ))}
+            </div>
           </div>
-          <BookingLink>Plan with our team</BookingLink>
-        </div>
-      </section>
-    </main>
+        </section>
+      )}
+    </>
   );
 }

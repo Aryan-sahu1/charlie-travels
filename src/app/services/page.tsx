@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import "@/styles/services.css";
 
 const description =
   "Explore Charlie Travels & Cargo services: daily AC sleeper and seater buses from Delhi, express parcel delivery across North India, transparent pricing and WhatsApp booking.";
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Bus Travel & Parcel Delivery Services",
   description,
   alternates: { canonical: "/services" },
@@ -286,4 +287,8 @@ export default function ServicesPage() {
       <BookingGuides />
     </main>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/services", defaultMetadata);
 }

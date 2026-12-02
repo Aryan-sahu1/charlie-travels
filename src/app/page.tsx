@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import AnimateIn from "@/components/ui/AnimateIn";
@@ -21,7 +22,7 @@ import "@/styles/home.css";
 const title = "Charlie Travels & Cargo | Delhi Bus Travel & Parcel Delivery";
 const description =
   "Book AC sleeper and seater buses from Delhi to North India. Explore routes, parcel delivery prices and easy WhatsApp booking with Charlie Travels & Cargo.";
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/" },
@@ -372,4 +373,8 @@ export default function Home() {
       </section>
     </main>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/", defaultMetadata);
 }

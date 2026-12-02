@@ -1,19 +1,11 @@
-"use client";
-
+﻿"use client";
 import { useState } from "react";
 import BlogCard from "@/components/blog/BlogCard";
-import { type BlogPost } from "@/data/blog";
-
-const categories = ["All stories", "Travel Tips", "Parcel & Cargo", "Booking Guides"] as const;
-export default function BlogExplorer({ posts }: { posts: BlogPost[] }) {
-  const [category, setCategory] = useState<string>("All stories");
+import type { PostCard } from "@/lib/content-types";
+export default function BlogExplorer({ posts }: { posts: PostCard[] }) {
   const [query, setQuery] = useState("");
-  const filtered = posts.filter(
-    (post) =>
-      (category === "All stories" || post.category === category) &&
-      `${post.title} ${post.excerpt} ${post.category}`
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+  const filtered = posts.filter((post) =>
+    `${post.title} ${post.excerpt}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
     <div id="stories" className="journal-explorer">
@@ -23,34 +15,18 @@ export default function BlogExplorer({ posts }: { posts: BlogPost[] }) {
           <h2>Find your next good read.</h2>
         </div>
         <label className="journal-search">
-          <i className="bi bi-search" aria-hidden="true" />
+          <i className="bi bi-search" />
           <span className="visually-hidden">Search stories</span>
           <input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Search stories..."
           />
         </label>
       </div>
       <div className="journal-filter-row">
-        <div className="journal-filters" aria-label="Filter stories by category">
-          {categories.map((item) => (
-            <button
-              type="button"
-              key={item}
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-            >
-              {item}
-              <span>
-                {item === "All stories"
-                  ? posts.length
-                  : posts.filter((post) => post.category === item).length}
-              </span>
-            </button>
-          ))}
-        </div>
+        <span className="section-eyebrow">ALL STORIES</span>
         <p role="status">
           {filtered.length} {filtered.length === 1 ? "story" : "stories"}
         </p>
@@ -63,19 +39,18 @@ export default function BlogExplorer({ posts }: { posts: BlogPost[] }) {
         </div>
       ) : (
         <div className="journal-empty">
-          <i className="bi bi-search" aria-hidden="true" />
-          <h3>No stories found</h3>
-          <p>Try another keyword or explore all our guides.</p>
-          <button
-            type="button"
-            className="home-button button-dark"
-            onClick={() => {
-              setCategory("All stories");
-              setQuery("");
-            }}
-          >
-            Show all stories
-          </button>
+          <i className="bi bi-journal-text" />
+          <h3>{posts.length ? "No stories found" : "New stories are on their way."}</h3>
+          <p>
+            {posts.length
+              ? "Try another keyword."
+              : "Check back soon for our latest travel stories and guides."}
+          </p>
+          {query && (
+            <button type="button" className="home-button button-dark" onClick={() => setQuery("")}>
+              Show all stories
+            </button>
+          )}
         </div>
       )}
     </div>
