@@ -36,6 +36,10 @@ body {
 .site-content {
   flex: 1;
 }
+.admin-site-content {
+  min-height: 100vh;
+  flex: 1;
+}
 .site-container {
   width: min(1320px, calc(100% - 80px));
   margin-inline: auto;
