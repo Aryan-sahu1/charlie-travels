@@ -141,17 +141,35 @@ export async function getAdminPosts(): Promise<Post[]> {
 const seoColumns = `meta_title AS metaTitle, meta_description AS metaDescription, canonical_url AS canonicalUrl, og_title AS ogTitle, og_description AS ogDescription, og_image AS ogImage, no_index AS noIndex, no_follow AS noFollow`;
 export async function getPageSeo(path: string): Promise<SeoFields> {
   await connection();
-  return cachedPageSeo(path);
+  const result = await cachedPageSeo(path);
+  if (!result.ok) {
+    throw Object.assign(new Error("Database SEO lookup failed."), { code: result.code });
+  }
+  return result.value;
 }
-async function cachedPageSeo(path: string): Promise<SeoFields> {
+async function cachedPageSeo(path: string): Promise<
+  { ok: true; value: SeoFields } | { ok: false; code: string }
+> {
   "use cache";
   cacheLife("hours");
   cacheTag("content");
-  const [rows] = await db().execute<RowDataPacket[]>(
-    `SELECT ${seoColumns} FROM seo_management WHERE page_path=? LIMIT 1`,
-    [path],
-  );
-  return rows[0] ? seo(rows[0]) : { ...blankSeo };
+  let rows: RowDataPacket[];
+  try {
+    [rows] = await db().execute<RowDataPacket[]>(
+      `SELECT ${seoColumns} FROM seo_management WHERE page_path=? LIMIT 1`,
+      [path],
+    );
+  } catch (error) {
+    // Cached errors lose custom properties when serialized in production.
+    // Carry a safe failure value instead, and retry soon after an outage.
+    cacheLife({ stale: 0, revalidate: 1, expire: 2 });
+    const code = (error as { code?: unknown } | null)?.code;
+    console.error("[SEO database] Lookup failed.", {
+      code: typeof code === "string" ? code : "SEO_DATABASE_ERROR",
+    });
+    return { ok: false, code: "SEO_DATABASE_ERROR" };
+  }
+  return { ok: true, value: rows[0] ? seo(rows[0]) : { ...blankSeo } };
 }
 export async function getAllPageSeo(): Promise<PageSeo[]> {
   const [rows] = await db().execute<RowDataPacket[]>(

@@ -38,6 +38,7 @@ export async function pageMetadata(path: string, fallback: Metadata): Promise<Me
     // Do not swallow Next.js rendering signals or unrelated programming errors.
     const code = (error as { code?: unknown } | null)?.code;
     const databaseErrors = [
+      "SEO_DATABASE_ERROR",
       "ECONNREFUSED",
       "ETIMEDOUT",
       "ENOTFOUND",
