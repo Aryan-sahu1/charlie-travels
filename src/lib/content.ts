@@ -147,9 +147,9 @@ export async function getPageSeo(path: string): Promise<SeoFields> {
   }
   return result.value;
 }
-async function cachedPageSeo(path: string): Promise<
-  { ok: true; value: SeoFields } | { ok: false; code: string }
-> {
+async function cachedPageSeo(
+  path: string,
+): Promise<{ ok: true; value: SeoFields } | { ok: false; code: string }> {
   "use cache";
   cacheLife("hours");
   cacheTag("content");
