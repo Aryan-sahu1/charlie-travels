@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+import DynamicMetadata from "@/components/ui/DynamicMetadata";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -37,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function BlogDetailPage({ params }: Props) {
   return (
     <main id="main-content" className="home-page journal-page journal-detail">
+      <DynamicMetadata />
       <nav
         className="journal-breadcrumb site-container journal-detail-navigation"
         aria-label="Breadcrumb"

@@ -30,7 +30,32 @@ export function seoMetadata(
   };
 }
 export async function pageMetadata(path: string, fallback: Metadata): Promise<Metadata> {
-  const seo = await getPageSeo(path);
+  let seo: SeoFields;
+  try {
+    seo = await getPageSeo(path);
+  } catch (error) {
+    // Optional SEO overrides must not take a static public page offline.
+    // Do not swallow Next.js rendering signals or unrelated programming errors.
+    const code = (error as { code?: unknown } | null)?.code;
+    const databaseErrors = [
+      "ECONNREFUSED",
+      "ETIMEDOUT",
+      "ENOTFOUND",
+      "EAI_AGAIN",
+      "EHOSTUNREACH",
+      "ENETUNREACH",
+      "PROTOCOL_CONNECTION_LOST",
+      "ER_ACCESS_DENIED_ERROR",
+      "ER_BAD_DB_ERROR",
+      "ER_NO_SUCH_TABLE",
+      "ER_BAD_FIELD_ERROR",
+      "ER_CON_COUNT_ERROR",
+      "ER_USER_LIMIT_REACHED",
+    ];
+    if (typeof code !== "string" || !databaseErrors.includes(code)) throw error;
+    console.error("[pageMetadata] Database SEO unavailable; using page defaults.", { path, code });
+    return fallback;
+  }
   const fallbackTitle =
     typeof fallback.title === "string"
       ? fallback.title

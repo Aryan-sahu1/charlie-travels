@@ -1,3 +1,4 @@
+import DynamicMetadata from "@/components/ui/DynamicMetadata";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -63,6 +64,7 @@ const steps = [
 export default function TrackingPage() {
   return (
     <main className="home-page tracking-page" id="main-content">
+      <DynamicMetadata />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}

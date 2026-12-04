@@ -1,3 +1,4 @@
+import DynamicMetadata from "@/components/ui/DynamicMetadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,6 +53,7 @@ export default async function BlogsPage() {
   };
   return (
     <main id="main-content" className="home-page journal-page">
+      <DynamicMetadata />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}

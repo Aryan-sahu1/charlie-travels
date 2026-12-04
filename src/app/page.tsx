@@ -1,3 +1,4 @@
+import DynamicMetadata from "@/components/ui/DynamicMetadata";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -67,6 +68,7 @@ const structuredData = {
 export default function Home() {
   return (
     <main className="home-page home-front" id="main-content">
+      <DynamicMetadata />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
