@@ -75,31 +75,3 @@ checks authentication, CSRF rejection, HTML sanitization, draft privacy,
 publishing, edits, SEO, sitemap changes, images, deletion and SQL persistence.
 Set `TEST_URL` to test another local port. It uses its own temporary article and
 restores page SEO. Run it only against this local test setup, not production.
-
-## TiDB Cloud connection
-
-The connection module supports TiDB Cloud over verified TLS 1.2 or newer. Set
-`DB_HOST`, `DB_PORT=4000`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `DB_SSL=true`
-once each in your environment. A placeholder password is rejected before any
-connection is attempted. TiDB hostnames automatically enable TLS; opting out is
-rejected. Certificate-chain and hostname verification remain enabled.
-
-For a local Windows connection, `DB_SSL_CA` may point to the downloaded PEM
-certificate. Quote paths containing spaces. A Downloads path on your PC does
-not exist on a Linux hosting server: leave `DB_SSL_CA` empty to use Node's trusted
-roots, provide an actual path on that server, or set `DB_SSL_CA_PEM` to the public
-CA certificate contents. Escaped newline sequences are accepted in the PEM value;
-that variable takes precedence over a file path.
-
-Restart Next.js after changing deployment environment variables. Local hot reload
-also detects changed connection settings and replaces the cached pool, so it
-cannot silently continue using an old local database after switching to TiDB.
-`npm run db:check` performs a read-only connection and table-presence check without
-printing credentials. `npm run test:db-config` tests configuration and TLS policy
-without contacting a database.
-
-The current TiDB settings still contain a password placeholder. A live cloud
-connection and schema presence have not been verified. Configure the real
-password privately before running the connection check. No local content has
-been migrated to the cloud database. Do not run the local root-account setup or
-local integration-test scripts against the cloud production database.

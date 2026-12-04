@@ -7,26 +7,21 @@ export function databaseOptions(env: NodeJS.ProcessEnv = process.env): PoolOptio
   const host = (env.DB_HOST || "127.0.0.1").trim();
   const user = env.DB_USER?.trim();
   const password = env.DB_PASSWORD;
-  if (!user || !password || password === "YOUR_TIDB_PASSWORD") {
-    throw new Error(
-      "Set the real DB_USER and DB_PASSWORD in your server environment. The TiDB password placeholder cannot connect.",
-    );
+  if (!user || !password) {
+    throw new Error("Set DB_USER and DB_PASSWORD in your server environment.");
   }
   if (host.includes("\\") || host.includes("://"))
     throw new Error("DB_HOST must be a hostname without a URL prefix or trailing backslash.");
-  const tidb = /(?:^|\.)tidbcloud\.com$/i.test(host);
-  const port = Number(env.DB_PORT || (tidb ? 4000 : 3306));
+  const port = Number(env.DB_PORT || 3306);
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     throw new Error("DB_PORT must be a valid port number.");
   const sslFlag = env.DB_SSL?.trim().toLowerCase();
   if (sslFlag && sslFlag !== "true" && sslFlag !== "false")
     throw new Error("DB_SSL must be true or false.");
-  if (tidb && sslFlag === "false")
-    throw new Error("TiDB Cloud requires verified TLS. Set DB_SSL=true.");
   const caPath = env.DB_SSL_CA?.trim();
   const caPem = env.DB_SSL_CA_PEM?.replace(/\\n/g, "\n").trim();
   let ssl: SslOptions | undefined;
-  if (tidb || sslFlag === "true" || caPath || caPem) {
+  if (sslFlag === "true" || caPath || caPem) {
     let ca = caPem;
     if (!ca && caPath) {
       try {
