@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { db } from "@/lib/db";
 import {
@@ -105,6 +106,10 @@ export async function getAdminPostList(
   };
 }
 export async function getPublishedPosts(): Promise<Post[]> {
+  await connection();
+  return cachedPublishedPosts();
+}
+async function cachedPublishedPosts(): Promise<Post[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("content");
@@ -114,6 +119,10 @@ export async function getPublishedPosts(): Promise<Post[]> {
   return rows.map(post);
 }
 export async function getPublishedPost(slug: string): Promise<Post | null> {
+  await connection();
+  return cachedPublishedPost(slug);
+}
+async function cachedPublishedPost(slug: string): Promise<Post | null> {
   "use cache";
   cacheLife("hours");
   cacheTag("content");
@@ -131,6 +140,10 @@ export async function getAdminPosts(): Promise<Post[]> {
 }
 const seoColumns = `meta_title AS metaTitle, meta_description AS metaDescription, canonical_url AS canonicalUrl, og_title AS ogTitle, og_description AS ogDescription, og_image AS ogImage, no_index AS noIndex, no_follow AS noFollow`;
 export async function getPageSeo(path: string): Promise<SeoFields> {
+  await connection();
+  return cachedPageSeo(path);
+}
+async function cachedPageSeo(path: string): Promise<SeoFields> {
   "use cache";
   cacheLife("hours");
   cacheTag("content");

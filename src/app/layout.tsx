@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
@@ -7,6 +8,12 @@ import "@/styles/globals.css";
 
 import SiteChrome from "@/components/layout/SiteChrome";
 import { siteUrl } from "@/lib/site";
+
+async function RuntimeContent({ children }: { children: React.ReactNode }) {
+  // Public metadata and blog content are read from the database at request time.
+  await connection();
+  return <SiteChrome>{children}</SiteChrome>;
+}
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -40,7 +47,7 @@ export default function RootLayout({
             </div>
           }
         >
-          <SiteChrome>{children}</SiteChrome>
+          <RuntimeContent>{children}</RuntimeContent>
         </Suspense>
       </body>
     </html>

@@ -14,9 +14,6 @@ import "@/styles/home.css";
 import "@/styles/blog.css";
 
 type Props = { params: Promise<{ slug: string }> };
-export async function generateStaticParams() {
-  return (await getPublishedPosts()).map((post) => ({ slug: post.slug }));
-}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPublishedPost((await params).slug);
   if (!post) notFound();

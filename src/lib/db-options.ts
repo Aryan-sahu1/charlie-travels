@@ -25,7 +25,12 @@ export function databaseOptions(env: NodeJS.ProcessEnv = process.env): PoolOptio
     let ca = caPem;
     if (!ca && caPath) {
       try {
-        ca = readFileSync(isAbsolute(caPath) ? caPath : resolve(process.cwd(), caPath), "utf8");
+        // Certificates are provisioned on the server, not bundled from the project.
+        ca = readFileSync(
+          /* turbopackIgnore: true */
+          isAbsolute(caPath) ? caPath : resolve(/* turbopackIgnore: true */ process.cwd(), caPath),
+          "utf8",
+        );
       } catch {
         throw new Error(
           "DB_SSL_CA could not be read on this server. Use an accessible certificate path, DB_SSL_CA_PEM, or leave the CA path empty to use Node's trusted certificates.",

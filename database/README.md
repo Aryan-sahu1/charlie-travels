@@ -64,7 +64,17 @@ from `.env.example`, an accessible MySQL/MariaDB database, and a persistent disk
 for `.local-uploads`. Ephemeral/serverless hosting needs object storage in place
 of this local upload adapter. Back up the database and uploaded media together.
 Do not expose the XAMPP root account remotely. Set `NEXT_PUBLIC_SITE_URL` to the
-actual public origin. Build-time page generation currently needs database access.
+actual public origin. Production builds do not need database access: public SEO,
+blog content and the sitemap query the database only at request time. Content is
+still cached and invalidated when publishing or saving SEO.
+
+For Hostinger Node.js deployment, use Node 22, `npm run build`, output `.next`,
+and `npm start` as the start command. Configure all database variables in the
+runtime environment. `DB_HOST` must be reachable from the Node.js application;
+`127.0.0.1` only works when MySQL is on that same runtime host. If MySQL runs on
+a separate server, use its hostname and permit connections from the application.
+Prefer `DB_SSL_CA_PEM` for a custom CA, or provision `DB_SSL_CA` on the server;
+certificate files are not automatically bundled into the deployment.
 The app is connected locally; it has not been deployed to external hosting.
 
 ## Verification
