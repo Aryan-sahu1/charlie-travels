@@ -1,8 +1,4 @@
--- Local MySQL/MariaDB schema. Existing data is never dropped.
-CREATE DATABASE IF NOT EXISTS charlie
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-USE charlie;
 
 CREATE TABLE IF NOT EXISTS blog (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
